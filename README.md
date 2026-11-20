@@ -10,7 +10,7 @@ cd dsh-modern-web-guidance
 npm install          # fetches the vendored corpus dependency (modern-web-guidance 1.0.1)
 ```
 
-Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). Requires DSH `>=0.2.0-rc.2 <0.3.0`.
+Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). From GitHub instead of a checkout, install the bundle spec `github:chrischjh/dsh-modern-web-guidance` — the package manager fetches the corpus dependency. Requires DSH `>=0.2.0-rc.2 <0.3.0`.
 
 ## Tools
 

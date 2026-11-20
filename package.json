@@ -17,13 +17,26 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
-    "LICENSE-MWG"
+    "LICENSE-MWG",
+    "CHANGELOG.md"
   ],
   "dependencies": {
     "modern-web-guidance": "1.0.1"
   },
   "dsh": {
-    "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0" },
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "engines": {
+      "dsh": ">=0.2.0-rc.2 <0.3.0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrischjh/dsh-modern-web-guidance.git"
+  },
+  "homepage": "https://github.com/chrischjh/dsh-modern-web-guidance#readme",
+  "bugs": {
+    "url": "https://github.com/chrischjh/dsh-modern-web-guidance/issues"
   }
 }
