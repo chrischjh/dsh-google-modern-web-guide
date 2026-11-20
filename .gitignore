@@ -1,0 +1,4 @@
+node_modules/
+.cordis/
+*.log
+.DS_Store

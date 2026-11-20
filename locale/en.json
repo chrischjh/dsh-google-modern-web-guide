@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Modern web guidance",
+    "description": "Searches and retrieves GoogleChrome modern-web-guidance use-case guides through three agent tools (mwg_search, mwg_retrieve, mwg_legacy_scan) and registers the matching agent skill. Runs fully offline from a vendored corpus; telemetry is disabled."
+  }
+}

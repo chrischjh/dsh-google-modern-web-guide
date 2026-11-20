@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "现代 Web 指南",
+    "description": "通过三个代理工具（mwg_search、mwg_retrieve、mwg_legacy_scan）检索 GoogleChrome modern-web-guidance 的用例级指南，并注册配套的代理技能。语料内置离线运行，遥测已关闭。"
+  }
+}

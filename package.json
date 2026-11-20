@@ -1,0 +1,29 @@
+{
+  "name": "dsh-modern-web-guidance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "DSH tools over the GoogleChrome modern-web-guidance corpus: search use cases, retrieve guides, scan for legacy patterns. Vendored, offline, telemetry disabled.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "skill.md",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE-MWG"
+  ],
+  "dependencies": {
+    "modern-web-guidance": "1.0.1"
+  },
+  "dsh": {
+    "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0" },
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}
