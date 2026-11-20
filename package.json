@@ -1,5 +1,5 @@
 {
-  "name": "dsh-modern-web-guidance",
+  "name": "dsh-google-modern-web-guide",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -33,10 +33,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chrischjh/dsh-modern-web-guidance.git"
+    "url": "git+https://github.com/chrischjh/dsh-google-modern-web-guide.git"
   },
-  "homepage": "https://github.com/chrischjh/dsh-modern-web-guidance#readme",
+  "homepage": "https://github.com/chrischjh/dsh-google-modern-web-guide#readme",
   "bugs": {
-    "url": "https://github.com/chrischjh/dsh-modern-web-guidance/issues"
+    "url": "https://github.com/chrischjh/dsh-google-modern-web-guide/issues"
   }
 }

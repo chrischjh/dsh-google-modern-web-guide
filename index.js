@@ -56,7 +56,7 @@ function resolveSkillBody() {
 // Scratch directory used when a baseline override must be injected as .mwgrc
 // (the upstream CLI only reads its config from the working directory chain).
 function scratchDir() {
-  const dir = path.join(os.tmpdir(), 'dsh-modern-web-guidance')
+  const dir = path.join(os.tmpdir(), 'dsh-google-modern-web-guide')
   fs.mkdirSync(dir, { recursive: true })
   return dir
 }

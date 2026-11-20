@@ -5,12 +5,12 @@ Exposes [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/moder
 ## Install
 
 ```sh
-git clone https://github.com/chrischjh/dsh-modern-web-guidance.git
-cd dsh-modern-web-guidance
+git clone https://github.com/chrischjh/dsh-google-modern-web-guide.git
+cd dsh-google-modern-web-guide
 npm install          # fetches the vendored corpus dependency (modern-web-guidance 1.0.1)
 ```
 
-Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). From GitHub instead of a checkout, install the bundle spec `github:chrischjh/dsh-modern-web-guidance` — the package manager fetches the corpus dependency. Requires DSH `>=0.2.0-rc.2 <0.3.0`.
+Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). From GitHub instead of a checkout, install the bundle spec `github:chrischjh/dsh-google-modern-web-guide` — the package manager fetches the corpus dependency. Requires DSH `>=0.2.0-rc.2 <0.3.0`.
 
 ## Tools
 
@@ -27,7 +27,7 @@ The registered `modern-web-guidance` skill carries the full workflow (query gram
 The upstream CLI reads its browser-support target from `.mwgrc` on disk. This plugin:
 
 1. Honors a project `.mwgrc` found by walking up from the session working directory (same walk-up semantics as the CLI), when one exists;
-2. Otherwise writes `{ "baseline": "limited" }` into a plugin scratch directory (`<tmp>/dsh-modern-web-guidance/`), because DSH Desktop embeds a Chromium far newer than most guides' Baseline thresholds — guides then instruct agents to skip fallback strategies;
+2. Otherwise writes `{ "baseline": "limited" }` into a plugin scratch directory (`<tmp>/dsh-google-modern-web-guide/`), because DSH Desktop embeds a Chromium far newer than most guides' Baseline thresholds — guides then instruct agents to skip fallback strategies;
 3. Configure `baseline` (`widely` | `newly` | `limited`) in the plugin row config to change the default.
 
 Effective-policy banners are injected into retrieved guide text by the CLI itself, so the agent always sees which fallback rules apply.
