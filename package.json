@@ -1,7 +1,6 @@
 {
   "name": "dsh-google-modern-web-guide",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "license": "Apache-2.0",
   "description": "DSH tools over the GoogleChrome modern-web-guidance corpus: search use cases, retrieve guides, scan for legacy patterns. Vendored, offline, telemetry disabled.",
