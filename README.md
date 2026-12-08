@@ -4,6 +4,14 @@ Exposes [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/moder
 
 ## Install
 
+Published on npm (`dsh-google-modern-web-guide@0.1.0`):
+
+```sh
+dsh plugin --profile desktop add dsh-google-modern-web-guide
+```
+
+Or from a checkout:
+
 ```sh
 git clone https://github.com/chrischjh/dsh-google-modern-web-guide.git
 cd dsh-google-modern-web-guide
