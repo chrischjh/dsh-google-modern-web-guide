@@ -41,8 +41,41 @@ export const Config = Schema.object({
 const SEARCH_RESULT_LIMIT = 10
 const SAVED_TO_PATTERN = /saved to (.+\.md)/
 
+function corpusPackageDirectory() {
+  const spec = 'modern-web-guidance/package.json'
+  const errors = []
+  try {
+    return path.dirname(require.resolve(spec))
+  } catch (error) {
+    errors.push(error)
+  }
+  for (const dir of [process.env.DSH_PROFILE_DIR, process.env.DSH_INSTALL_DIR]) {
+    if (!dir) continue
+    try {
+      return path.dirname(require.resolve(spec, { paths: [dir] }))
+    } catch (error) {
+      errors.push(error)
+    }
+  }
+  // pnpm's isolated layout keeps dependencies beside the package, not above it.
+  try {
+    let dir = path.dirname(fileURLToPath(new URL(import.meta.url)))
+    for (;;) {
+      const candidate = path.join(dir, 'node_modules', 'modern-web-guidance', 'package.json')
+      if (fs.existsSync(candidate)) return path.dirname(candidate)
+      const parent = path.dirname(dir)
+      if (parent === dir) break
+      dir = parent
+    }
+  } catch (error) {
+    errors.push(error)
+  }
+  const detail = errors.map((error) => error?.message ?? String(error)).join(' | ')
+  throw new Error(`cannot locate the modern-web-guidance corpus package (${detail})`)
+}
+
 function resolveCliPath() {
-  const pkgDir = path.dirname(require.resolve('modern-web-guidance/package.json'))
+  const pkgDir = corpusPackageDirectory()
   const manifest = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'))
   const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.['modern-web-guidance']
   if (!bin) throw new Error('modern-web-guidance package declares no bin entry')
@@ -97,12 +130,14 @@ export function apply(ctx, config = {}) {
   if (tools === undefined && skills === undefined) return
 
   const baseline = typeof config.baseline === 'string' ? config.baseline : 'limited'
+  const logger = ctx.get?.('log')
   let cliPath
   try {
     cliPath = resolveCliPath()
   } catch (error) {
-    ctx.log?.error?.(`modern-web-guidance corpus unavailable: ${error?.message ?? error}`)
-    return
+    // `ctx.log` throws without an explicit inject; `ctx.get` is the safe access.
+    logger?.error?.(`[modern-web-guidance] ${error?.message ?? error}`)
+    throw error instanceof Error ? error : new Error(String(error))
   }
 
   async function spawnDirectory(exec) {
