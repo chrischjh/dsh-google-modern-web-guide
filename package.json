@@ -1,6 +1,6 @@
 {
   "name": "dsh-google-modern-web-guide",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "license": "Apache-2.0",
   "description": "DSH tools over the GoogleChrome modern-web-guidance corpus: search use cases, retrieve guides, scan for legacy patterns. Vendored, offline, telemetry disabled.",
@@ -24,7 +24,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.2 <0.3.0"
+      "dsh": ">=0.2.2-rc.5 <0.4.0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"

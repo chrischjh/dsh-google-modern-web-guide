@@ -30,6 +30,11 @@ const Schema = loadSchemastery()
 
 export const name = 'modern-web-guidance'
 
+// DSH 0.3 isolates plugin contexts, so `ctx.get('service')` can read
+// undefined there. Declaring the dependencies keeps property access valid on
+// both the 0.2.x and 0.3.x series (cordis honors `inject` on both).
+export const inject = ['tools', 'skills', 'workingDirectory']
+
 export const Config = Schema.object({
   baseline: Schema.union(['widely', 'newly', 'limited'])
     .default('limited')
@@ -115,7 +120,7 @@ function findProjectMwgrc(startDir) {
 }
 
 async function sessionDirectory(ctx, exec) {
-  const workingDirectory = ctx.get('workingDirectory')
+  const workingDirectory = ctx.workingDirectory
   if (!workingDirectory || !exec?.agent) return undefined
   try {
     return await workingDirectory.ensure(exec.agent, exec.signal)
@@ -125,8 +130,8 @@ async function sessionDirectory(ctx, exec) {
 }
 
 export function apply(ctx, config = {}) {
-  const tools = ctx.get('tools')
-  const skills = ctx.get('skills')
+  const tools = ctx.tools
+  const skills = ctx.skills
   if (tools === undefined && skills === undefined) return
 
   const baseline = typeof config.baseline === 'string' ? config.baseline : 'limited'
@@ -236,9 +241,6 @@ export function apply(ctx, config = {}) {
               return [{ type: 'text', text: lines.join('\n') || '(no results)' }]
             },
           },
-          presentCall(args) {
-            return { card: 'generic', title: `Search modern web guidance: ${args?.query ?? ''}`, kind: 'read' }
-          },
           timeoutMs: 30_000,
           async execute(args, exec) {
             const cwd = await spawnDirectory(exec)
@@ -301,9 +303,6 @@ export function apply(ctx, config = {}) {
               return [{ type: 'text', text: value.guide ?? '' }]
             },
           },
-          presentCall(args) {
-            return { card: 'generic', title: `Retrieve guide: ${args?.id ?? ''}`, kind: 'read' }
-          },
           timeoutMs: 30_000,
           async execute(args, exec) {
             const id = String(args.id).trim()
@@ -365,9 +364,6 @@ export function apply(ctx, config = {}) {
               ]
               return [{ type: 'text', text: lines.filter(Boolean).join('\n') }]
             },
-          },
-          presentCall(args) {
-            return { card: 'generic', title: `Legacy scan: ${args?.path ?? '.'}`, kind: 'read' }
           },
           timeoutMs: 120_000,
           async execute(args, exec) {

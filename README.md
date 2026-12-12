@@ -18,7 +18,7 @@ cd dsh-google-modern-web-guide
 npm install          # fetches the vendored corpus dependency (modern-web-guidance 1.0.1)
 ```
 
-Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). From GitHub instead of a checkout, install the bundle spec `github:chrischjh/dsh-google-modern-web-guide` — the package manager fetches the corpus dependency. Requires DSH `>=0.2.0-rc.2 <0.3.0`.
+Then Plugin Manager → Add plugin → select this directory (or `plugin_manager install_bundle` with the absolute directory). From GitHub instead of a checkout, install the bundle spec `github:chrischjh/dsh-google-modern-web-guide` — the package manager fetches the corpus dependency. Requires DSH `>=0.2.2-rc.5 <0.4.0` (verified on 0.2.2-rc.5 and 0.3.0-rc.1).
 
 ## Tools
 
@@ -47,7 +47,7 @@ Effective-policy banners are injected into retrieved guide text by the CLI itsel
 
 ## Verification status
 
-Verified live on DSH 0.2.2-rc.5 (desktop profile), `application: applied`:
+Verified live on DSH 0.2.2-rc.5 and DSH 0.3.0-rc.1 (desktop profile), `application: applied`:
 
 - All three tools registered and visible to agents (`mwg_search`, `mwg_retrieve`, `mwg_legacy_scan`), and the `modern-web-guidance` skill appears in the agent skill catalog.
 - `mwg_search "swipeable navigation drawer"` → 10 on-topic hits, top `navigation-drawer`.
