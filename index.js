@@ -205,7 +205,7 @@ export function apply(ctx, config = {}) {
         tools.register({
           name: 'mwg_search',
           description:
-            'Search the modern-web-guidance corpus for use-case guides. Query MUST be 2–5 English action words describing ONE user-visible capability (`verb + UI/platform object`); omit framework and app names (search "light dismiss dialog", not "close React modal"). Returns up to 10 {id, description} matches; judge by description, then retrieve the best id with mwg_retrieve.',
+            'Search the modern-web-guidance corpus for use-case guides. Query MUST be 2–5 English action words describing ONE user-visible capability (`verb + UI/platform object`); omit framework and app names (search "light dismiss dialog", not "close React modal"). Returns up to 10 {id, description} matches; judge by description, then retrieve the best id with mwg_retrieve. On weak results, rephrase once, then use mwg_list to browse categories.',
           parameters: {
             type: 'object',
             additionalProperties: false,
@@ -257,7 +257,7 @@ export function apply(ctx, config = {}) {
             const value = { results }
             if (results.length === 0) {
               value.note =
-                'No matches. Rephrase once with the concrete component or platform noun (e.g. dialog, popover, table, form); split compound requests into separate searches. If it still misses, the topic is not covered by the corpus.'
+                'No matches. Rephrase once with the concrete component or platform noun (e.g. dialog, popover, table, form); split compound requests into separate searches. If it still misses, browse with mwg_list (categories: true, then category) before concluding the topic is not covered.'
             }
             return value
           },
@@ -268,9 +268,104 @@ export function apply(ctx, config = {}) {
     ctx.effect(
       () =>
         tools.register({
+          name: 'mwg_list',
+          description:
+            'Browse the modern-web-guidance catalog when a search misses. categories: true returns category slugs with guide counts; category (one slug or comma-separated slugs) returns that slice\'s {id, description} entries; with neither, returns every guide id. Read a guide with mwg_retrieve.',
+          parameters: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              categories: { type: 'boolean', description: 'List category slugs with guide counts instead of guides.' },
+              category: { type: 'string', description: 'One category slug or comma-separated slugs (e.g. "js,forms").' },
+            },
+          },
+          output: {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                categories: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    additionalProperties: false,
+                    properties: {
+                      category: { type: 'string' },
+                      count: { type: 'integer' },
+                    },
+                    required: ['category', 'count'],
+                  },
+                },
+                results: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    additionalProperties: false,
+                    properties: {
+                      id: { type: 'string' },
+                      description: { type: 'string' },
+                    },
+                    required: ['id', 'description'],
+                  },
+                },
+                ids: { type: 'array', items: { type: 'string' } },
+                note: { type: 'string' },
+              },
+            },
+            render(_args, value) {
+              if (value.categories) {
+                return [{ type: 'text', text: value.categories.map((c) => `${c.category} (${c.count})`).join('\n') || '(no categories)' }]
+              }
+              if (value.results) {
+                const lines = value.results.map((r) => `${r.id} — ${r.description}`)
+                if (value.note) lines.push(value.note)
+                return [{ type: 'text', text: lines.join('\n') || '(no guides)' }]
+              }
+              const lines = [(value.ids ?? []).join('\n')]
+              if (value.note) lines.push(value.note)
+              return [{ type: 'text', text: lines.filter(Boolean).join('\n') }]
+            },
+          },
+          timeoutMs: 30_000,
+          async execute(args, exec) {
+            const cwd = await spawnDirectory(exec)
+            const wantCategories = args.categories === true
+            const category = typeof args.category === 'string' ? args.category.trim() : ''
+            const cliArgs = wantCategories ? ['list', '--categories'] : category ? ['list', '-c', category] : ['list']
+            const out = await runCli(cliArgs, cwd, exec.signal, 60_000)
+            let parsed
+            try {
+              parsed = JSON.parse(out)
+            } catch {
+              throw new Error(`unexpected list output: ${out.slice(0, 200)}`)
+            }
+            const rows = Array.isArray(parsed) ? parsed : []
+            if (wantCategories) {
+              return {
+                categories: rows.map((r) => ({ category: String(r.category), count: Number(r.count ?? 0) })),
+              }
+            }
+            if (category) {
+              const results = rows.map((r) => ({ id: String(r.id), description: String(r.description) }))
+              return results.length > 0
+                ? { results }
+                : { results, note: `No guides in category "${category}". Call mwg_list with categories: true for valid slugs.` }
+            }
+            return {
+              ids: rows.map((r) => String(r.id)),
+              note: `${rows.length} guides. Pass category to get id/description for one category, or categories: true for the overview.`,
+            }
+          },
+        }),
+      'mwg_list tool',
+    )
+
+    ctx.effect(
+      () =>
+        tools.register({
           name: 'mwg_retrieve',
           description:
-            'Retrieve full modern-web-guidance guide text by id (from mwg_search results). Pass comma-separated ids to fetch several guides at once; include the broader discipline hub (html, css, forms, accessibility, performance, security) alongside specific ids. Large guides (>9.5 KB) come back as a file path instead of inline text — read that file in full with your file-read tool.',
+            'Retrieve full modern-web-guidance guide text by id (from mwg_search results). Pass comma-separated ids to fetch several guides at once; include the broader discipline hub (html, css, js, forms, accessibility, performance, security) alongside specific ids. Large guides (>9.5 KB) come back as a file path instead of inline text — read that file in full with your file-read tool.',
           parameters: {
             type: 'object',
             additionalProperties: false,
@@ -348,17 +443,18 @@ export function apply(ctx, config = {}) {
               properties: {
                 targetDir: { type: 'string' },
                 totalFindings: { type: 'integer' },
+                scannedFileCount: { type: 'integer' },
                 guideIds: { type: 'array', items: { type: 'string' } },
                 activeRuleCount: { type: 'integer' },
                 activeGuideCount: { type: 'integer' },
                 note: { type: 'string' },
                 reportPath: { type: 'string' },
               },
-              required: ['targetDir', 'totalFindings', 'guideIds', 'activeRuleCount', 'activeGuideCount', 'note', 'reportPath'],
+              required: ['targetDir', 'totalFindings', 'scannedFileCount', 'guideIds', 'activeRuleCount', 'activeGuideCount', 'note', 'reportPath'],
             },
             render(_args, value) {
               const lines = [
-                `${value.totalFindings} finding(s) across ${value.guideIds.length} guide(s): ${value.guideIds.join(', ') || 'none'}`,
+                `${value.totalFindings} finding(s) across ${value.guideIds.length} guide(s), ${value.scannedFileCount} file(s) scanned: ${value.guideIds.join(', ') || 'none'}`,
                 `Full JSON report: ${value.reportPath}`,
                 value.note,
               ]
@@ -379,9 +475,13 @@ export function apply(ctx, config = {}) {
             }
             const reportPath = path.join(scratchDir(), `mwg-legacy-scan-${Date.now()}.json`)
             fs.writeFileSync(reportPath, JSON.stringify(parsed, null, 2), 'utf8')
+            const targets = Array.isArray(parsed.targets)
+              ? parsed.targets.map((t) => String(t))
+              : parsed.targetDir !== undefined ? [String(parsed.targetDir)] : [target]
             return {
-              targetDir: String(parsed.targetDir ?? target),
+              targetDir: targets[0] ?? target,
               totalFindings: Number(parsed.totalFindings ?? 0),
+              scannedFileCount: Number(parsed.scannedFileCount ?? 0),
               guideIds: (Array.isArray(parsed.guides) ? parsed.guides : [])
                 .map((g) => String(g?.guideId ?? ''))
                 .filter(Boolean)
@@ -403,7 +503,7 @@ export function apply(ctx, config = {}) {
         skills.register({
           name: 'modern-web-guidance',
           description:
-            'Modern web platform best practices from GoogleChrome/modern-web-guidance, retrieved through the local mwg_search / mwg_retrieve / mwg_legacy_scan tools (offline, no npx). Execute FIRST for HTML/CSS and client-side JS tasks: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, forms/validation/autofill, accessibility, scrollbars, CWV (LCP/INP/CLS), content-visibility, image optimization, web components, dates/timezones, sanitization, passkeys, standard HTML/CSS/DOM in frameworks. NOT for backend, infra/CI, or tooling tasks.',
+            'Modern web platform best practices from GoogleChrome/modern-web-guidance, retrieved through the local mwg_search / mwg_list / mwg_retrieve / mwg_legacy_scan tools (offline, no npx). Execute FIRST for HTML/CSS and client-side JS tasks: modals/dialogs/popovers, tables, dark mode, anchor positioning, container queries, view transitions, scroll-driven animations, forms/validation/autofill, accessibility, scrollbars, CWV (LCP/INP/CLS), content-visibility, image optimization, web components, dates/timezones, sanitization, passkeys, standard HTML/CSS/DOM in frameworks. NOT for backend, infra/CI, or tooling tasks.',
           content: resolveSkillBody(),
         }),
       'modern-web-guidance skill',

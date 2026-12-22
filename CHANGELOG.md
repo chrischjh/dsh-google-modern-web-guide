@@ -19,3 +19,13 @@ DSH 0.3.0-rc.1 compatibility.
 - Widen `engines.dsh` to `>=0.2.2-rc.5 <0.4.0`. The old `<0.3.0` bound admitted 0.3.0-rc.1 by prerelease ordering but would have refused 0.3.0 final and every later 0.3.x release.
 - Drop the `presentCall` projection from the three tool definitions: DSH 0.3's `ToolDefinition` no longer declares it.
 - Verified against DSH 0.3.0-rc.1: `ctx.tools.register`, `ctx.skills.register`, `workingDirectory.ensure()` and `ToolOutputDefinition{schema,render}` are unchanged.
+
+## 0.1.3
+
+Upstream `modern-web-guidance` 1.0.1 → 1.0.5 (new guides: context-menu, teaser replacing soft-edge-content-fade, custom-ml-model-inference, data-parallel-computation, large-scene-rendering, skeleton, rating, element-shape).
+
+- Add `mwg_list` tool over the upstream `list` command: `categories: true` → category slugs with counts; `category` (one or comma-separated slugs) → `{id, description}` entries; no arguments → every guide id. Matches the 1.0.4+ skill workflow for weak/empty searches.
+- `mwg_search` description and the empty-result note now point to `mwg_list`.
+- `mwg_legacy_scan`: read upstream 1.0.4+'s `targets` array and `scannedFileCount` (was `targetDir`); the result keeps `targetDir` as the first target and adds `scannedFileCount`.
+- Skill body synced with upstream 1.0.5: `mwg_list` fallback after one rephrase, `js` added to discipline hubs, Step 3 "Verify & summarize" with a one-line attribution rule (the old `### Modern Web Guidance` per-guide disclosure section is gone upstream).
+- `mwg_retrieve` description now lists `js` among discipline hubs.

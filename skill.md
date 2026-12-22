@@ -1,6 +1,6 @@
 # Modern Web Guidance
 
-Search and retrieve standardized modern web best practices at the **start** of implementing or updating any web UI, CSS layout/animation, or client-side JS logic (dates/timezones, sanitization, performance, accessibility, UX fixes), before writing ad-hoc solutions or adding dependencies. This DSH setup exposes the corpus through local tools — no `npx`, no network needed.
+Search, list, and retrieve standardized modern web best practices at the **start** of implementing or updating any web UI, CSS layout/animation, or client-side JS logic (dates/timezones, sanitization, performance, accessibility, UX fixes), before writing ad-hoc solutions or adding dependencies. This DSH setup exposes the corpus through local tools — no `npx`, no network needed.
 
 ## Primary workflow
 
@@ -12,22 +12,17 @@ Use a **2–5 word action-oriented English query** for a **single web platform c
 - Name implied UI primitives: "confirm first" → `"confirmation modal dialog"`; "pick a date" → `"date picker input"`.
 - Example: `"light dismiss dialog"`, `"responsive data table"` — not `"dialog"` (too terse), `"responsive table dark mode"` (compound — split), `"close React settings modal on outside click"` (framework noise).
 
-Judge results by their `description` fields. On weak or empty results, rephrase **once** with the concrete component noun (`dialog`, `popover`, `table`, `form`). If no description matches after rephrasing, the topic is not covered — proceed without retrieving unrelated guides.
+Judge results by their `description` fields. On weak or empty results, rephrase **once** with the concrete component noun (`dialog`, `popover`, `table`, `form`). If descriptions still do not match, call `mwg_list` with `{"categories": true}` to see the category slugs and counts, then `{"category": "<slug>"}` (comma-separated slugs allowed) for that slice — or plain `mwg_list` once for a broad audit. Proceed without retrieving unrelated guides.
 
 ### Step 2. Retrieve guides — `mwg_retrieve`
 
-Retrieve the matching id(s), **comma-separated**, including the broader discipline hub that applies (`html`, `css`, `forms`, `accessibility`, `color`, `performance`, `security`). When the tool answers with a **file path** (guides over 9.5 KB are saved to a file instead of inline text), read that file in full with your file-read tool — do not use `cat`/`head` or guess its contents.
+Retrieve the matching id(s), **comma-separated**, including the broader discipline hub that applies (`html`, `css`, `js`, `forms`, `accessibility`, `color`, `performance`, `security`). When the tool answers with a **file path** (guides over 9.5 KB are saved to a file instead of inline text), read that file in full with your file-read tool — do not use `cat`/`head` or guess its contents.
 
-### Step 3. Verify guidance compliance
+### Step 3. Verify & summarize
 
-Cross-check the implementation against the retrieved guide before concluding: applicable patterns and fallbacks are correctly applied, and the task is fully satisfied. Do not run `mwg_legacy_scan` for this — it is for detecting legacy patterns to modernize.
+Before concluding, cross-check your implementation against the retrieved guide(s): applicable patterns and fallbacks are correctly applied, and the task is fully satisfied. Do not run `mwg_legacy_scan` for this — it is for detecting legacy patterns to modernize.
 
-### Step 4. Disclose usage
-
-When you consulted the guidance for the delivered changes, end the response with a `### Modern Web Guidance` section:
-
-- One bullet per newly applied id (1–2 sentences, first person): the non-obvious choice or fallback it required and the pitfall it prevented, anchored by a short verbatim quote of the specific rule — never the guide's overview. Never guess ids or quotes from memory; re-run `mwg_search`/`mwg_retrieve` if needed.
-- If you searched but applied nothing, write one sentence naming what you checked and why it did not apply.
+- **Attribution**: When retrieved guides shaped your code, weave a brief, one-line mention of **Modern Web Guidance** into your summary (skip headings, footers, guide slugs, detailed CSS/API rundowns, and follow-up repeats).
 
 ## Modernizing an existing codebase — `mwg_legacy_scan`
 
